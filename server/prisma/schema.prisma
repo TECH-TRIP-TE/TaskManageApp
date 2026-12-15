@@ -6,3 +6,44 @@ datasource db {
     provider = "postgresql"
     url = env("DATABASE_URL")
 }
+
+// ユーザー
+model User {
+    id          Int         @id                 @default(autoincrement())
+    name        String      @db.VarChar(50)
+    email       String      @db.VarChar(100)    @unique
+    password    String      @db.VarChar(255)
+    createdAt   DateTime    @default(now())     @map("created_at")
+    updatedAt   DateTime    @updatedAt          @map("updated_at")
+    tasks       Task[]
+
+    @@map("users")
+} 
+
+// タスク
+model Task {
+    id          Int         @id                 @default(autoincrement())
+    title       String      @db.VarChar(100)
+    detail      String      @db.VarChar(1000)
+    dueDate     DateTime    @default(now())     @map("due_date")
+    done        Boolean     @default(false)
+    userId      Int         @map("user_id")
+    createdAt   DateTime    @default(now())     @map("created_at")
+    updatedAt   DateTime    @updatedAt          @map("updated_at")
+    user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+    comments    Comment[]
+
+
+    @@map("tasks")
+}
+
+// コメント
+model Comment {
+    id          Int         @id                 @default(autoincrement())
+    comment     String      @db.VarChar(500)
+    taskId      Int         @map("task_id")
+    createdAt   DateTime    @default(now())     @map("created_at")
+    task        Task        @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+    @@map("comments")
+}
