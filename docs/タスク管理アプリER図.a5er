@@ -1,0 +1,166 @@
+﻿# A5:ER FORMAT:21
+# A5:ER ENCODING:UTF8
+# A5:ER Mk-1 Copyright © 2007 m.matsubara
+# A5:SQL Mk-2 Version 2.21.2 Copyright © 1997 - 2026 m.matsubara
+#  https://a5m2.mmatsubara.com
+
+[Manager]
+ProjectName=タスク管理アプリ
+Author=
+MaxEntityRowShow=1000
+ReadOnlyRecommend=0
+PageInfo="Main",2,"A3Landscape",$FFFFFF
+LogicalView=1
+DecodeDomain=0
+ViewFormat=0
+UseNondependenceDashLine=0
+FontName=Tahoma
+FontSize=6
+PaperSize=A4Landscape
+HeaderLeft=
+HeaderCenter=
+HeaderRight=
+FooterLeft=
+FooterCenter=
+FooterRight=
+ShowPageoutRelation=1
+RDBMSType=7
+RDBMSTypeName=PostgreSQL
+DefaultPkName=%0:s_PKC
+DefaultPkIndexName=%0:s_PKI
+DefaultIndexName=%0:s_IX%1:d
+DefaultFkName=%0:s_FK%1:d
+SqlSeparator=0
+UpperCaseKeyword=0
+ShowTag=1
+ShowCommonAttributes=0
+ShowDisableAttributes=0
+BugFixEntityWidth=1
+
+[Entity]
+PName=User
+LName=ユーザー
+Comment=
+TableInnerOption=
+TableOption=
+Page=MAIN
+Left=450
+Top=500
+Field="ID","id","@INT","NOT NULL",0,"","",$FFFFFFFF,""
+Field="名前","name","@VARCHAR","NOT NULL",,"","",$FFFFFFFF,""
+Field="メールアドレス","email","@VARCHAR","NOT NULL",1,"","",$FFFFFFFF,""
+Field="パスワード","password","@VARCHAR","NOT NULL",,"","",$FFFFFFFF,""
+EffectMode=None
+Color=$000000
+BkColor=$FFFFFF
+ModifiedDateTime=20261211102343
+Position="Main",450,500,454,104
+ZOrder=1
+
+[Entity]
+PName=Task
+LName=タスク
+Comment=
+TableInnerOption=
+TableOption=
+Page=MAIN
+Left=1600
+Top=400
+Field="ID","id","@INT","NOT NULL",0,"","",$FFFFFFFF,""
+Field="タスク名","title","@VARCHAR","NOT NULL",,"","",$FFFFFFFF,""
+Field="詳細","detail","@VARCHAR",,,"","",$FFFFFFFF,""
+Field="完了期限","due_to","@DATETIME","NOT NULL",,"","",$FFFFFFFF,""
+Field="完了フラグ","done","@BOOLEAN","NOT NULL",,"false","",$FFFFFFFF,""
+Field="ユーザーID","user_id","@INT","NOT NULL",,"","",$FFFFFFFF,""
+EffectMode=None
+Color=$000000
+BkColor=$FFFFFF
+ModifiedDateTime=20261211105456
+Position="Main",1600,400,460,155
+ZOrder=3
+
+[Entity]
+PName=Comment
+LName=コメント
+Comment=
+TableInnerOption=
+TableOption=
+Page=MAIN
+Left=1650
+Top=900
+Field="ID","id","@INT","NOT NULL",0,"","",$FFFFFFFF,""
+Field="コメント","comment","@VARCHAR","NOT NULL",,"","",$FFFFFFFF,""
+Field="タスクID","task_id","@VARCHAR","NOT NULL",,"","",$FFFFFFFF,""
+Field="ユーザーID","user_id","@INT","NOT NULL",,"","",$FFFFFFFF,""
+EffectMode=None
+Color=$000000
+BkColor=$FFFFFF
+ModifiedDateTime=20261211155335
+Position="Main",1650,900,460,106
+ZOrder=4
+
+[Relation]
+Entity1=User
+Entity2=Task
+RelationType1=2
+RelationType2=3
+Fields1=id
+Fields2=user_id
+Cardinarity1=
+Cardinarity2=
+Position="MAIN",0,2454,7546,1074,R,R,""
+Dependence=0
+Caption=
+PName=
+ModifiedDateTime=20261211105432
+LineMode=0
+Bar1=245
+Bar2=755
+Bar3=107
+TermPos1=R
+TermPos2=R
+ZOrder=6
+
+[Relation]
+Entity1=User
+Entity2=Comment
+RelationType1=2
+RelationType2=3
+Fields1=id
+Fields2=user_id
+Cardinarity1=
+Cardinarity2=
+Position="MAIN",0,9999,8871,3206,R,R,""
+Dependence=0
+Caption=
+PName=
+ModifiedDateTime=20261211105405
+LineMode=0
+Bar1=1000
+Bar2=887
+Bar3=321
+TermPos1=R
+TermPos2=R
+ZOrder=7
+
+[Relation]
+Entity1=Task
+Entity2=Comment
+RelationType1=2
+RelationType2=3
+Fields1=id
+Fields2=task_id
+Cardinarity1=
+Cardinarity2=
+Position="MAIN",0,3976,6143,3272,R,R,""
+Dependence=0
+Caption=
+PName=
+ModifiedDateTime=20261211155304
+LineMode=0
+Bar1=398
+Bar2=614
+Bar3=327
+TermPos1=R
+TermPos2=R
+ZOrder=8
