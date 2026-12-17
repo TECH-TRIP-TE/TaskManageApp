@@ -1,4 +1,4 @@
-POST http://localhost:3000/api/tasks
+PUT http://localhost:3000/api/tasks/2
 Content-Type: application/json
 
-{ "title": "買い物", "detail": "牛乳を買う", "str_due_date": "2026-12-31" }
+{ "id": 2, "title": "食事", "detail": "牛乳を飲む", "str_due_date": "2027-01-10" }
