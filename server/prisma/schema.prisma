@@ -24,8 +24,8 @@ model User {
 model Task {
     id          Int         @id                 @default(autoincrement())
     title       String      @db.VarChar(100)
-    detail      String      @db.VarChar(1000)
-    dueDate     DateTime    @default(now())     @map("due_date")
+    detail      String?     @db.VarChar(1000)
+    dueDate     DateTime?   @default(now())     @map("due_date")
     done        Boolean     @default(false)
     userId      Int         @map("user_id")
     createdAt   DateTime    @default(now())     @map("created_at")
