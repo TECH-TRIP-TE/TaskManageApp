@@ -17,9 +17,30 @@ app.post("/api/echo", (req, res) => {
 
 // タスク一覧
 app.get("/api/tasks", async (req, res) => {
+
+    const keyword = req.query.keyword ? String(req.query.keyword || "").trim() : undefined;
+
+    const done = 
+        req.query.done === "true" ? true :
+        req.query.done === "false" ? false :
+        undefined;
+
     const tasks = await prisma.task.findMany({
+        where: {
+            done: done,
+            ...(keyword && {
+                OR: [
+                    { title: { contains: keyword, mode: "insensitive" } },
+                    { detail: { contains: keyword, mode: "insensitive" } },
+                ],
+            }),
+        },
         orderBy: [{ done: "asc" }, { createdAt: "desc" }],
     });
+
+    if (tasks.length === 0) {
+        return res.json({ error: "条件に一致するタスクはありません。"});
+    }
 
     return res.json({ tasks: tasks });
 });
@@ -59,7 +80,7 @@ app.post("/api/tasks", async (req, res) => {
             detail: detail,
             dueDate: dueDate,
             // userId: Number(req.userId),
-            userId: 4, // テスト用
+            userId: 2, // テスト用
         },
     });
 
@@ -76,7 +97,7 @@ app.get("/api/tasks/:id", async (req, res) => {
 
     const task = await prisma.task.findFirst({
         // where: { id: id, userId: req.userId },
-        where: { id: id, userId: 4 }, // テスト用
+        where: { id: id, userId: 2 }, // テスト用
     });
 
     if (!task) {
@@ -96,7 +117,7 @@ app.put("/api/tasks/:id", async (req, res) => {
 
     const found = await prisma.task.findFirst({
         // where: { id: id, userId: req.userId },
-        where: { id: id, userId: 4 }, // テスト用
+        where: { id: id, userId: 2 }, // テスト用
     });
 
     if (!found) {
@@ -140,6 +161,53 @@ app.put("/api/tasks/:id", async (req, res) => {
     });
 
     return res.json({ task: task });
+});
+
+// 完了フラグ切り替え
+app.patch("/api/tasks/:id/done", async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id)) {
+        return res.status(400).json({ error: "IDは数字で指定してください" });
+    }
+
+    const found = await prisma.task.findFirst({
+        // where: { id: id, userId: req.userId },
+        where: { id: id, userId: 2 }, // テスト用
+    });
+
+    if (!found) {
+        return res.status(404).json({ error: "タスクが見つかりません。削除されたか、閲覧する権限がありません。" });
+    }
+
+    const task = await prisma.task.update({
+        where: { id: id },
+        data: { done: !found.done },
+    });
+
+    return res.json({ task: task });
+});
+
+// 削除
+app.delete("/api/tasks/:id", async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id)) {
+        return res.status(400).json({ error: "IDは数字で指定してください" });
+    }
+
+    const found = await prisma.task.findFirst({
+        // where: { id: id, userId: req.userId},
+        where: { id: id, userId: 2}, // テスト用
+    });
+
+    if (!found) {
+        return res.status(404).json({ error: "タスクが見つかりません。削除されたか、閲覧する権限がありません。" });
+    }
+
+    await prisma.task.delete({ where: { id: id }});
+
+    return res.status(204).end();
 });
 
 app.use((req, res) => {
