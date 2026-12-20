@@ -1,22 +1,12 @@
 import { useEffect, useState } from "react";
-import { getTasks, type Task } from "../features/task/taskApi";
-
-
-type Task = {
-    id: number;
-    title: string;
-    dueDate: string | null;
-    done: boolean;
-}
-
-type User = {
-    id: number;
-    name: string;
-}
+import { getTasks } from "../features/task/taskApi";
+import { Task } from "../features/task/taskTypes";
 
 export default function TaskListPage() {
     const [tasks, setTasks] = useState<Task[]>([]);
     const [error, setError] = useState("");
+
+
 
     async function loadTasks() {
         try {
@@ -27,6 +17,40 @@ export default function TaskListPage() {
             setError("サーバーに繋がりませんでした");
         }
     }
+
+    // 検索ボタン押下時処理
+    async function handleSearch(keyword: string, done: string) {
+        const params = new URLSearchParams();
+        if (keyword !== "") params.append("keyword", keyword);
+        if (done !== "") params.append("done", done);
+
+        const url = `http://localhost:3000/api/tasks?${params.toString()}`;
+        console.log(url);
+
+        try {
+            const res = await fetch(url, {
+                method: "GET",
+                credentials: "include",
+            });
+
+            const tasks = await res.json();
+
+            if (!res.ok) {
+                setError(tasks.error);
+                return;
+            }
+
+            setError("");
+            setTasks(tasks);
+        } catch {
+            setError("サーバーに繋がりませんでした");
+        }
+    }
+
+    // 後々認証条件で切り分けを行う
+    useEffect(() => {
+        loadTasks();
+    }, []);
 
     return (
         <div>
@@ -42,11 +66,10 @@ export default function TaskListPage() {
             <div>
                 <SearchBar onSearch={handleSearch} />
                 <AddTaskBar onAdd={handleAdd} />
-                <TaskList 
-                    key={tasks.id} 
-                    tasks={tasks} 
-                    onOpen={openDetail} 
-                    onToggleDone={handleToggleDone} 
+                <TaskList
+                    tasks={tasks}
+                    onOpen={openDetail}
+                    onToggleDone={handleToggleDone}
                 />
             </div>
         </div>
