@@ -1,0 +1,34 @@
+import type { Task } from "../taskTypes";
+
+type Props = {
+    tasks: Task[];
+    onToggle: (id: number) => void;
+};
+
+export default function TaskList({ tasks, onToggle }: Props) {
+    return (
+        <table id="center">
+            <thead>
+                <tr>
+                    <th>完了</th>
+                    <th>タイトル</th>
+                    <th>期限</th>
+                </tr>
+            </thead>
+            <tbody>
+                {tasks.map((task) => (
+                    <tr key={task.id}>
+                        <td>
+                            <input type="checkbox"
+                                checked={task.done}
+                                onChange={() => onToggle(task.id)}
+                            />
+                        </td>
+                        <td>{task.title}</td>
+                        <td>{task.dueDate}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    )
+};

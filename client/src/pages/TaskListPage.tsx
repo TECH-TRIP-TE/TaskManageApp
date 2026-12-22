@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getTasks } from "../features/task/taskApi";
 import type { Task } from "../features/task/taskTypes";
 import AddTaskBar from "../features/task/components/AddTaskBar";
+import TaskList from "../features/task/components/TaskList";
 
 
 // テスト用データ（確認が終わったら消す）
@@ -69,6 +70,15 @@ export default function TaskListPage() {
         setTasks([...tasks, newTask]);
     }
 
+    // チェックボックス押下時処理
+    function handleToggle(id: number) {
+        setTasks(
+            tasks.map((task) =>
+                task.id === id ? { ...task, done: !task.done } : task
+            )
+        )
+    }
+
     // 後々認証条件で切り分けを行う
     useEffect(() => {
         // loadTasks();
@@ -88,18 +98,7 @@ export default function TaskListPage() {
             <div>
                 {/* <SearchBar onSearch={handleSearch} /> */}
                 <AddTaskBar onAdd={handleAdd} />
-                <ul>
-                    {tasks.map((task) => (
-                        <li key={task.id}>
-                            {task.title}
-                        </li>
-                    ))}
-                </ul>
-                {/* <TaskList
-                    tasks={tasks}
-                    onOpen={openDetail}
-                    onToggleDone={handleToggleDone}
-                /> */}
+                <TaskList tasks={tasks} onToggle={handleToggle} />
             </div>
         </div>
     );
