@@ -1,9 +1,12 @@
 import "dotenv/config";
 import express from "express";
 import { PrismaClient } from "@prisma/client";
+import cors from "cors";
 
 const app = express();
 const prisma = new PrismaClient();
+
+app.use(cors({ origin: "http://localhost:5173" }));
 
 app.use(express.json());
 
@@ -20,10 +23,10 @@ app.get("/api/tasks", async (req, res) => {
 
     const keyword = req.query.keyword ? String(req.query.keyword || "").trim() : undefined;
 
-    const done = 
+    const done =
         req.query.done === "true" ? true :
-        req.query.done === "false" ? false :
-        undefined;
+            req.query.done === "false" ? false :
+                undefined;
 
     const tasks = await prisma.task.findMany({
         where: {
@@ -39,7 +42,7 @@ app.get("/api/tasks", async (req, res) => {
     });
 
     if (tasks.length === 0) {
-        return res.json({ error: "条件に一致するタスクはありません。"});
+        return res.json({ error: "条件に一致するタスクはありません。" });
     }
 
     return res.json({ tasks: tasks });
@@ -198,14 +201,14 @@ app.delete("/api/tasks/:id", async (req, res) => {
 
     const found = await prisma.task.findFirst({
         // where: { id: id, userId: req.userId},
-        where: { id: id, userId: 2}, // テスト用
+        where: { id: id, userId: 2 }, // テスト用
     });
 
     if (!found) {
         return res.status(404).json({ error: "タスクが見つかりません。削除されたか、閲覧する権限がありません。" });
     }
 
-    await prisma.task.delete({ where: { id: id }});
+    await prisma.task.delete({ where: { id: id } });
 
     return res.status(204).end();
 });

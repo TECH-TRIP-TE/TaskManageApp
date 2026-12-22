@@ -1,20 +1,26 @@
 import { useEffect, useState } from "react";
 import { getTasks } from "../features/task/taskApi";
+import { addTask } from "../features/task/taskApi";
 import type { Task } from "../features/task/taskTypes";
 import AddTaskBar from "../features/task/components/AddTaskBar";
 import TaskList from "../features/task/components/TaskList";
+import SearchBar from "../features/task/components/SearchBar";
+import { formatDate } from "../features/task/formatDate";
+
 
 
 // テスト用データ（確認が終わったら消す）
-const DUMMY_TASKS: Task[] = [
-    { id: 1, title: "買い物に行く", done: false, detail: "!test1", dueDate: "2026-01-01" },
-    { id: 2, title: "レポートを書く", done: true, detail: "!test2", dueDate: "2026-01-02" },
-    { id: 3, title: "部屋の掃除", done: false, detail: "!test3", dueDate: "2026-01-03" },
+// const DUMMY_TASKS: Task[] = [
+//     { id: 1, title: "買い物に行く", done: false, detail: "!test1", dueDate: "2026-01-01" },
+//     { id: 2, title: "レポートを書く", done: true, detail: "!test2", dueDate: "2026-01-02" },
+//     { id: 3, title: "部屋の掃除", done: false, detail: "!test3", dueDate: "2026-01-03" },
 
-];
+// ];
 
 export default function TaskListPage() {
-    const [tasks, setTasks] = useState<Task[]>(DUMMY_TASKS);
+    const [tasks, setTasks] = useState<Task[]>([]);
+    const [searchKeyword, setSearchKeyword] = useState("");
+    const [searchDone, setSearchDone] = useState("");
     const [error, setError] = useState("");
 
 
@@ -29,45 +35,34 @@ export default function TaskListPage() {
         }
     }
 
-    // // 検索ボタン押下時処理
-    // async function handleSearch(keyword: string, done: string) {
-    //     const params = new URLSearchParams();
-    //     if (keyword !== "") params.append("keyword", keyword);
-    //     if (done !== "") params.append("done", done);
+    // 検索ボタン押下時処理
+    function handleSearch(keyword: string, done: string) {
+        setSearchKeyword(keyword);
+        setSearchDone(done);
+    }
 
-    //     const url = `http://localhost:3000/api/tasks?${params.toString()}`;
-    //     console.log(url);
+    // 表示用の一覧（tasks は変えずに、条件に合うものだけ取り出す）
+    // const visibleTasks = tasks.filter((task) => {
+    //     const matchKeyword =
+    //         searchKeyword === "" || task.title.includes(searchKeyword);
+    //     const matchDone =
+    //         searchDone === "" || String(task.done) === searchDone;
+    //     return matchKeyword && matchDone;
+    // });
 
-    //     try {
-    //         const res = await fetch(url, {
-    //             method: "GET",
-    //             credentials: "include",
-    //         });
+    // 詳細ボタン押下時処理
+    // function handleDetail() {
 
-    //         const tasks = await res.json();
-
-    //         if (!res.ok) {
-    //             setError(tasks.error);
-    //             return;
-    //         }
-
-    //         setError("");
-    //         setTasks(tasks);
-    //     } catch {
-    //         setError("サーバーに繋がりませんでした");
-    //     }
     // }
 
     // 追加ボタン押下時処理
-    function handleAdd(title: string, detail: string, dueDate: string) {
-        const newTask: Task = {
-            id: Date.now(),
-            title,
-            dueDate,
-            detail,
-            done: false,
-        };
-        setTasks([...tasks, newTask]);
+    async function handleAdd() {
+        try {
+            const data = await addTask();
+            setTasks([...data]);
+        } catch {
+            setError("サーバーに繋がりませんでした");
+        }
     }
 
     // チェックボックス押下時処理
@@ -81,7 +76,7 @@ export default function TaskListPage() {
 
     // 後々認証条件で切り分けを行う
     useEffect(() => {
-        // loadTasks();
+        loadTasks();
     }, []);
 
     return (
@@ -93,12 +88,16 @@ export default function TaskListPage() {
                 <button onClick={handleLogout}>ログアウト</button>
             </p> */}
 
-            {error !== "" && <p>{error}</p>}
+            {/* {error !== "" && <p>{error}</p>} */}
 
             <div>
-                {/* <SearchBar onSearch={handleSearch} /> */}
                 <AddTaskBar onAdd={handleAdd} />
-                <TaskList tasks={tasks} onToggle={handleToggle} />
+                <SearchBar onSearch={handleSearch} />
+                <TaskList
+                    tasks={tasks}
+                    // onDetail={handleDetail}
+                    onToggle={handleToggle}
+                />
             </div>
         </div>
     );

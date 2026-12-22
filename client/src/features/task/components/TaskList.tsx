@@ -1,3 +1,4 @@
+import { formatDate } from "../formatDate";
 import type { Task } from "../taskTypes";
 
 type Props = {
@@ -7,7 +8,7 @@ type Props = {
 
 export default function TaskList({ tasks, onToggle }: Props) {
     return (
-        <table id="center">
+        <table className="task-table">
             <thead>
                 <tr>
                     <th>完了</th>
@@ -25,7 +26,7 @@ export default function TaskList({ tasks, onToggle }: Props) {
                             />
                         </td>
                         <td>{task.title}</td>
-                        <td>{task.dueDate}</td>
+                        <td>{formatDate(task.dueDate)}</td>
                     </tr>
                 ))}
             </tbody>

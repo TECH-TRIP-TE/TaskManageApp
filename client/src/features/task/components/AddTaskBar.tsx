@@ -19,6 +19,7 @@ export default function AddTaskBar({ onAdd }: Props) {
 
     return (
         <div>
+            <h2>タスク登録</h2>
             <input
                 value={title}
                 placeholder="タスク名を入力…"
