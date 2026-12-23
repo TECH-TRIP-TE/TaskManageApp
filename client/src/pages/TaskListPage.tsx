@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { getTasks } from "../features/task/taskApi";
 import { addTask } from "../features/task/taskApi";
+import { toggleDone } from "../features/task/taskApi";
 import type { Task } from "../features/task/taskTypes";
 import AddTaskBar from "../features/task/components/AddTaskBar";
 import TaskList from "../features/task/components/TaskList";
 import SearchBar from "../features/task/components/SearchBar";
-import { formatDate } from "../features/task/formatDate";
 
 
 
@@ -22,13 +22,17 @@ export default function TaskListPage() {
     const [searchKeyword, setSearchKeyword] = useState("");
     const [searchDone, setSearchDone] = useState("");
     const [error, setError] = useState("");
+    const [page, setPage] = useState(1);
+    const [total, setTotal] = useState(0);
 
 
 
-    async function loadTasks() {
+    async function loadTasks(keyword: string = "", done: string = "", newPage: number = 1) {
         try {
-            const tasks = await getTasks();
-            setTasks(tasks);
+            const data = await getTasks(keyword, done, newPage);
+            setTasks(data.tasks);
+            setPage(newPage);
+            setTotal(data.total);
             setError("");
         } catch {
             setError("サーバーに繋がりませんでした");
@@ -39,16 +43,9 @@ export default function TaskListPage() {
     function handleSearch(keyword: string, done: string) {
         setSearchKeyword(keyword);
         setSearchDone(done);
+        loadTasks(keyword, done);
     }
 
-    // 表示用の一覧（tasks は変えずに、条件に合うものだけ取り出す）
-    // const visibleTasks = tasks.filter((task) => {
-    //     const matchKeyword =
-    //         searchKeyword === "" || task.title.includes(searchKeyword);
-    //     const matchDone =
-    //         searchDone === "" || String(task.done) === searchDone;
-    //     return matchKeyword && matchDone;
-    // });
 
     // 詳細ボタン押下時処理
     // function handleDetail() {
@@ -56,22 +53,32 @@ export default function TaskListPage() {
     // }
 
     // 追加ボタン押下時処理
-    async function handleAdd() {
+    async function handleAdd(title: string, detail: string, str_due_date: string) {
         try {
-            const data = await addTask();
-            setTasks([...data]);
+            await addTask(title, detail, str_due_date);
+            await loadTasks(searchKeyword, searchDone);
         } catch {
             setError("サーバーに繋がりませんでした");
         }
     }
 
     // チェックボックス押下時処理
-    function handleToggle(id: number) {
-        setTasks(
-            tasks.map((task) =>
-                task.id === id ? { ...task, done: !task.done } : task
-            )
-        )
+    async function handleToggle(id: number) {
+        try {
+            await toggleDone(id);
+            await loadTasks(searchKeyword, searchDone, page);
+        } catch {
+            setError("サーバーに繋がりませんでした");
+        }
+    }
+
+    // ページ切り替えボタン押下時処理
+    async function handlePageChange(newPage: number) {
+        try {
+            loadTasks(searchKeyword, searchDone, newPage);
+        } catch {
+            setError("サーバーに繋がりませんでした");
+        }
     }
 
     // 後々認証条件で切り分けを行う
@@ -93,11 +100,34 @@ export default function TaskListPage() {
             <div>
                 <AddTaskBar onAdd={handleAdd} />
                 <SearchBar onSearch={handleSearch} />
-                <TaskList
-                    tasks={tasks}
-                    // onDetail={handleDetail}
-                    onToggle={handleToggle}
-                />
+                {page > 1 &&
+                    <button onClick={() => handlePageChange(page - 1)}>＜＜{page - 1}</button>
+                }
+                {page * 20 < total &&
+                    <button onClick={() => handlePageChange(page + 1)}>{page + 1}＞＞</button>
+                }
+                <div>
+                    件数：{total} 件
+                </div>
+                {tasks.length === 0 ? (
+                    error === "" && <p>条件に一致するタスクはありません</p>
+                ) : (
+                    <TaskList
+                        tasks={tasks}
+                        // onDetail={handleDetail}
+                        onToggle={handleToggle}
+                    />
+                )}
+            </div>
+
+            {page > 1 &&
+                <button onClick={() => handlePageChange(page - 1)}>＜＜{page - 1}</button>
+            }
+            {page * 20 < total &&
+                <button onClick={() => handlePageChange(page + 1)}>{page + 1}＞＞</button>
+            }
+            <div>
+                件数：{total} 件
             </div>
         </div>
     );

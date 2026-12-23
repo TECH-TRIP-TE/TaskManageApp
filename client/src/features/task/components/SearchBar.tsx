@@ -15,20 +15,26 @@ export default function SearchBar({ onSearch }: Props) {
     return (
         <div>
             <h2>タスク検索</h2>
-            <input
-                type="text"
-                placeholder="キーワード"
-                value={keyword}
-                onChange={(event) => setKeyword(event.target.value)}
-            />
-            <select
-                value={done}
-                onChange={(event) => setDone(event.target.value)}
-            >
-                <option value="">すべて</option>
-                <option value="false">未完了</option>
-                <option value="true">完了</option>
-            </select>
+            <div>
+                キーワード：
+                <input
+                    type="text"
+                    placeholder="キーワード"
+                    value={keyword}
+                    onChange={(event) => setKeyword(event.target.value)}
+                />
+            </div>
+            <div>
+                進捗：
+                <select
+                    value={done}
+                    onChange={(event) => setDone(event.target.value)}
+                >
+                    <option value="">すべて</option>
+                    <option value="false">未完了</option>
+                    <option value="true">完了</option>
+                </select>
+            </div>
             <button onClick={handleClick}>検索</button>
         </div>
     )

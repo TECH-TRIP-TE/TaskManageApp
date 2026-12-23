@@ -1,10 +1,11 @@
 import "dotenv/config";
 import express from "express";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, type Prisma } from "@prisma/client";
 import cors from "cors";
 
 const app = express();
 const prisma = new PrismaClient();
+const PAGE_SIZE = 20;
 
 app.use(cors({ origin: "http://localhost:5173" }));
 
@@ -28,24 +29,28 @@ app.get("/api/tasks", async (req, res) => {
             req.query.done === "false" ? false :
                 undefined;
 
+    const pageNumber = Number(req.query.page);
+    const page = Number.isSafeInteger(pageNumber) && pageNumber >= 1 ? pageNumber : 1;
+    const where: Prisma.TaskWhereInput = {
+        done: done,
+        ...(keyword && {
+            OR: [
+                { title: { contains: keyword, mode: "insensitive" } },
+                { detail: { contains: keyword, mode: "insensitive" } },
+            ],
+        })
+    };
+
+    const total = await prisma.task.count({ where: where });
+
     const tasks = await prisma.task.findMany({
-        where: {
-            done: done,
-            ...(keyword && {
-                OR: [
-                    { title: { contains: keyword, mode: "insensitive" } },
-                    { detail: { contains: keyword, mode: "insensitive" } },
-                ],
-            }),
-        },
-        orderBy: [{ done: "asc" }, { createdAt: "desc" }],
+        where: where,
+        orderBy: [{ done: "asc" }, { createdAt: "desc" }, { id: "desc" }],
+        skip: (page - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
     });
 
-    if (tasks.length === 0) {
-        return res.json({ error: "条件に一致するタスクはありません。" });
-    }
-
-    return res.json({ tasks: tasks });
+    return res.json({ tasks: tasks, total: total });
 });
 
 // タスク登録
@@ -83,7 +88,7 @@ app.post("/api/tasks", async (req, res) => {
             detail: detail,
             dueDate: dueDate,
             // userId: Number(req.userId),
-            userId: 2, // テスト用
+            userId: 4, // テスト用
         },
     });
 
@@ -176,7 +181,7 @@ app.patch("/api/tasks/:id/done", async (req, res) => {
 
     const found = await prisma.task.findFirst({
         // where: { id: id, userId: req.userId },
-        where: { id: id, userId: 2 }, // テスト用
+        where: { id: id, userId: 4 }, // テスト用
     });
 
     if (!found) {
