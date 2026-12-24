@@ -1,5 +1,6 @@
 import { formatDate } from "../formatDate";
 import type { Task } from "../taskTypes";
+import { Link } from "react-router-dom";
 
 type Props = {
     tasks: Task[];
@@ -25,7 +26,7 @@ export default function TaskList({ tasks, onToggle }: Props) {
                                 onChange={() => onToggle(task.id)}
                             />
                         </td>
-                        <td>{task.title}</td>
+                        <td><Link to={`/tasks/${task.id}`}>{task.title}</Link></td>
                         <td>{formatDate(task.dueDate)}</td>
                     </tr>
                 ))}

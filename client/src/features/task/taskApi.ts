@@ -1,5 +1,6 @@
 import type { Task } from "./taskTypes";
 
+// 一覧
 export async function getTasks(keyword: string = "", done: string = "", page: number = 1): Promise<{ tasks: Task[]; total: number }> {
     const params = new URLSearchParams();
     if (keyword !== "") {
@@ -20,6 +21,7 @@ export async function getTasks(keyword: string = "", done: string = "", page: nu
     return data;
 }
 
+// 追加
 export async function addTask(title: string, detail: string, str_due_date: string) {
     const res = await fetch("http://localhost:3000/api/tasks", {
         method: "POST",
@@ -36,10 +38,41 @@ export async function addTask(title: string, detail: string, str_due_date: strin
     return data;
 }
 
+// 完了・未完了切り替え
 export async function toggleDone(id: number) {
     const res = await fetch(`http://localhost:3000/api/tasks/${id}/done`, {
         method: "PATCH",
         // credentials: "include",
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+        throw new Error(data.error);
+    }
+
+    return data;
+}
+
+// 詳細
+export async function getTaskDetail(id: number): Promise<Task> {
+    const res = await fetch(`http://localhost:3000/api/tasks/${id}`, {
+        // credentials: "include",
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+        throw new Error(data.error);
+    }
+
+    return data.task;
+}
+
+export async function updateTask(id: number, title: string, detail: string, str_due_date: string) {
+    const res = await fetch(`http://localhost:3000/api/tasks/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        // credentials: "include",
+        body: JSON.stringify({ title: title, detail: detail, str_due_date: str_due_date }),
     });
     const data = await res.json();
 

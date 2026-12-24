@@ -29,19 +29,19 @@ export default function AddTaskBar({ onAdd }: Props) {
                 />
             </div>
             <div>
-                詳細：
-                <textarea
-                    value={detail}
-                    placeholder="詳細を入力…"
-                    onChange={(event) => setDetail(event.target.value)}
-                />
-            </div>
-            <div>
                 期限：
                 <input
                     type="date"
                     value={dueDate}
                     onChange={(event) => setDueDate(event.target.value)}
+                />
+            </div>
+            <div>
+                詳細：
+                <textarea
+                    value={detail}
+                    placeholder="詳細を入力…"
+                    onChange={(event) => setDetail(event.target.value)}
                 />
             </div>
             <button onClick={handleClick}>追加</button>

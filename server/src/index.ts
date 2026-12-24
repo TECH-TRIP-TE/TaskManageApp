@@ -105,7 +105,7 @@ app.get("/api/tasks/:id", async (req, res) => {
 
     const task = await prisma.task.findFirst({
         // where: { id: id, userId: req.userId },
-        where: { id: id, userId: 2 }, // テスト用
+        where: { id: id, userId: 4 }, // テスト用
     });
 
     if (!task) {
@@ -125,7 +125,7 @@ app.put("/api/tasks/:id", async (req, res) => {
 
     const found = await prisma.task.findFirst({
         // where: { id: id, userId: req.userId },
-        where: { id: id, userId: 2 }, // テスト用
+        where: { id: id, userId: 4 }, // テスト用
     });
 
     if (!found) {
@@ -153,7 +153,7 @@ app.put("/api/tasks/:id", async (req, res) => {
     }
 
     // 詳細
-    const detail = req.body.detail ? String(req.body.detail) : null;
+    const detail = req.body.detail ? String(req.body.detail).trim() : null;
 
     if (detail !== null && detail.length > 1000) {
         return res.status(400).json({ error: "詳細は1000文字以内にしてください" });
