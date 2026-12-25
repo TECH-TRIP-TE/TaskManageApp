@@ -55,15 +55,16 @@ app.get("/api/tasks", async (req, res) => {
 
 // タスク登録
 app.post("/api/tasks", async (req, res) => {
+    const errors: string[] = [];
     // タイトル
     const title = String(req.body.title || "").trim();
 
     if (title === "") {
-        return res.status(400).json({ error: "タイトルを入力してください" });
+        errors.push("タイトルを入力してください");
     }
 
     if (title.length > 100) {
-        return res.status(400).json({ error: "タイトルは100文字以内で入力してください" });
+        errors.push("タイトルは100文字以内で入力してください");
     }
 
     // 完了期限
@@ -72,14 +73,18 @@ app.post("/api/tasks", async (req, res) => {
     const dueDate = str_due_date ? new Date(str_due_date) : null;
 
     if (dueDate !== null && isNaN(dueDate.getTime())) {
-        return res.status(400).json({ error: "日付を正しく入力してください。" });
+        errors.push("日付を正しく入力してください。");
     }
 
     // 詳細
     const detail = req.body.detail ? String(req.body.detail) : null;
 
     if (detail !== null && detail.length > 1000) {
-        return res.status(400).json({ error: "詳細は1000文字以内にしてください" });
+        errors.push("詳細は1000文字以内にしてください");
+    }
+
+    if (errors.length > 0) {
+        return res.status(400).json({ error: errors.join("\n") });
     }
 
     const task = await prisma.task.create({
@@ -129,18 +134,20 @@ app.put("/api/tasks/:id", async (req, res) => {
     });
 
     if (!found) {
-        return res.status(404).json({ error: "タスクが見つかりません。削除されたか、閲覧する権限がありません。" })
+        return res.status(404).json({ error: "タスクが見つかりません。削除されたか、閲覧する権限がありません。" });
     }
+
+    const errors: string[] = [];
 
     // タイトル
     const title = String(req.body.title || "").trim();
 
     if (title === "") {
-        return res.status(400).json({ error: "タイトルを入力してください" });
+        errors.push("タイトルを入力してください");
     }
 
     if (title.length > 100) {
-        return res.status(400).json({ error: "タイトルは100文字以内で入力してください" });
+        errors.push("タイトルは100文字以内で入力してください");
     }
 
     // 完了期限
@@ -149,14 +156,19 @@ app.put("/api/tasks/:id", async (req, res) => {
     const dueDate = str_due_date ? new Date(str_due_date) : null;
 
     if (dueDate !== null && isNaN(dueDate.getTime())) {
-        return res.status(400).json({ error: "日付を正しく入力してください。" });
+        errors.push("日付を正しく入力してください");
     }
 
     // 詳細
     const detail = req.body.detail ? String(req.body.detail).trim() : null;
 
     if (detail !== null && detail.length > 1000) {
-        return res.status(400).json({ error: "詳細は1000文字以内にしてください" });
+        errors.push("詳細は1000文字以内にしてください");
+    }
+
+    // 1つでも間違いがあれば、まとめて返す
+    if (errors.length > 0) {
+        return res.status(400).json({ error: errors.join("\n") });
     }
 
     const task = await prisma.task.update({
@@ -170,6 +182,7 @@ app.put("/api/tasks/:id", async (req, res) => {
 
     return res.json({ task: task });
 });
+
 
 // 完了フラグ切り替え
 app.patch("/api/tasks/:id/done", async (req, res) => {

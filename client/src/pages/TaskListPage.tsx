@@ -24,6 +24,7 @@ export default function TaskListPage() {
     const [error, setError] = useState("");
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
+    const [addError, setAddError] = useState("");
 
 
 
@@ -55,10 +56,15 @@ export default function TaskListPage() {
     // 追加ボタン押下時処理
     async function handleAdd(title: string, detail: string, str_due_date: string) {
         try {
+            setAddError("");
             await addTask(title, detail, str_due_date);
             await loadTasks(searchKeyword, searchDone);
-        } catch {
-            setError("サーバーに繋がりませんでした");
+        } catch (e) {
+            if (e instanceof Error && e.name === "Error") {
+                setAddError(e.message);
+            } else {
+                setAddError("サーバーに繋がりませんでした");
+            }
         }
     }
 
@@ -86,6 +92,15 @@ export default function TaskListPage() {
         loadTasks();
     }, []);
 
+    if (error !== "") {
+        return (
+            <>
+                <p className="error-message">{error}</p>
+            </>
+        );
+    }
+
+
     return (
         <div>
             <h1>タスク一覧</h1>
@@ -95,9 +110,10 @@ export default function TaskListPage() {
                 <button onClick={handleLogout}>ログアウト</button>
             </p> */}
 
-            {/* {error !== "" && <p>{error}</p>} */}
+
 
             <div>
+                {addError !== "" && <p className="error-message">{addError}</p>}
                 <AddTaskBar onAdd={handleAdd} />
                 <SearchBar onSearch={handleSearch} />
                 {page > 1 &&

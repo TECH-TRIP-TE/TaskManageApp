@@ -60,7 +60,7 @@ export default function TaskDetailPage() {
     if (error !== "") {
         return (
             <>
-                <p>{error}</p>
+                <p className="error-message">{error}</p>
             </>
         );
     }
@@ -76,7 +76,7 @@ export default function TaskDetailPage() {
 
             {isEditing ? (
                 <>
-                    {saveError !== "" && <p>{saveError}</p>}
+                    {saveError !== "" && <p className="error-message">{saveError}</p>}
                     <TaskEditForm
                         task={task}
                         onSave={handleSave}

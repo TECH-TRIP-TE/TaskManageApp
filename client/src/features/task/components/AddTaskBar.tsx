@@ -10,7 +10,6 @@ export default function AddTaskBar({ onAdd }: Props) {
     const [dueDate, setDueDate] = useState("");
 
     function handleClick() {
-        if (title.trim() === "") return;
         onAdd(title, detail, dueDate);
         setTitle("");
         setDetail("");
