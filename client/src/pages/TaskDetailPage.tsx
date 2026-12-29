@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { useParams, Link, isRouteErrorResponse } from "react-router-dom";
+import { useParams, Link, isRouteErrorResponse, useNavigate } from "react-router-dom";
 import type { Task } from "../features/task/taskTypes";
-import { getTaskDetail, updateTask } from "../features/task/taskApi";
+import { getTaskDetail, updateTask, deleteTask } from "../features/task/taskApi";
 import TaskDetail from "../features/task/components/TaskDetail";
 import TaskEditForm from "../features/task/components/TaskEditForm";
 
@@ -10,6 +10,8 @@ export default function TaskDetailPage() {
     const [error, setError] = useState("");
     const [isEditing, setIsEditing] = useState(false);
     const [saveError, setSaveError] = useState("");
+    const [deleteError, setDeleteError] = useState("");
+    const navigate = useNavigate();
     const { taskId } = useParams();
     const id = Number(taskId);
 
@@ -50,6 +52,26 @@ export default function TaskDetailPage() {
         }
     }
 
+    // 削除ボタン押下時処理
+    async function handleDelete() {
+        const ok = window.confirm(
+            "このタスクを削除しますか？\nコメントもすべて削除され、元に戻せません。"
+        );
+        if (!ok) return;
+
+        try {
+            setDeleteError("");
+            await deleteTask(id);
+            navigate("/tasks", { replace: true });
+        } catch (e) {
+            if (e instanceof Error) {
+                setDeleteError(e.message);
+            } else {
+                setDeleteError("削除に失敗しました。時間をおいて再度お試しください。");
+            }
+        }
+    }
+
 
     useEffect(() => {
         loadTaskDetail()
@@ -86,6 +108,8 @@ export default function TaskDetailPage() {
             ) : (
                 <>
                     <button type="button" onClick={handleEdit}>編集</button>
+                    <button type="button" onClick={handleDelete}>削除</button>
+                    {deleteError !== "" && <p className="error-message">{deleteError}</p>}
                     <TaskDetail task={task} />
                 </>
             )}

@@ -1,22 +1,115 @@
 import "dotenv/config";
-import express from "express";
+import express, { NextFunction } from "express";
 import { PrismaClient, type Prisma } from "@prisma/client";
 import cors from "cors";
+import cookieParser from "cookie-parser";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { hash } from "node:crypto";
+
 
 const app = express();
 const prisma = new PrismaClient();
 const PAGE_SIZE = 20;
 
+type AuthedRequest = Request & { userId?: number };
+
+const TOKEN_NAME = "task_app_token";
+
+const SECRET = process.env.JWT_SECRET || "dev-secret-change-me";
+
 app.use(cors({ origin: "http://localhost:5173" }));
 
 app.use(express.json());
+
+app.use(cookieParser());
 
 app.get("/api/health", (req, res) => {
     return res.json({ ok: true });
 });
 
-app.post("/api/echo", (req, res) => {
-    return res.status(201).json({ received: req.body });
+// Cookie作成
+function setTokenCookie(res: Response, userId: number) {
+    const token = jwt.sign({ userId: userId }, SECRET, { expiresIn: "7d" });
+
+    res.cookie(TOKEN_NAME, token, {
+        httpOnly: true,
+        sameSite: "lax",
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        path: "/",
+    });
+}
+
+// ユーザーIDを返却
+function readUserIdFromToken(token: string) {
+    try {
+        const payload: any = jwt.verify(token, SECRET);
+        return Number(payload.userId);
+    } catch {
+        return 0;
+    }
+}
+
+// ログインユーザーのみを通す
+function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
+    const token = req.cookies[TOKEN_NAME];
+
+    if (!token) {
+        return res.status(401).json({ error: "ログインが必要です" });
+    }
+
+    const userId = readUserIdFromToken(token);
+
+    if (userId === 0) {
+        return res.status(401).json({ error: "ログインの有効期限が切れています" });
+    }
+
+    req.userId = userId;
+    next();
+}
+
+// 新規登録
+app.post("/api/auth/register", async (req, res) => {
+    const name = String(req.body.name || "").trim();
+    const email = String(req.body.email || "").trim();
+    const password = String(req.body.password || "");
+
+    if (name === "" || email === "" || password === "") {
+        return res.status(400).json({ error: "名前・メール・パスワードは必須です" });
+    }
+
+    if (name.length > 50) {
+        return res.status(400).json({ error: "名前は50文字以内にしてください" });
+    }
+
+    if (email.length > 100) {
+        return res.status(400).json({ error: "メールアドレスは100文字以内にしてください" });
+    }
+
+    if (password.length < 8) {
+        return res.status(400).json({ error: "パスワードは8文字以上にしてください" });
+    }
+
+    if (Buffer.byteLength(password, "utf8") > 72) {
+        return res.status(400).json({ error: "パスワードは72バイト（半角72文字、日本語は目安24文字）以内にしてください" });
+    }
+
+    const exists = await prisma.user.findUnique({ where: { email: email } });
+
+    if (exists) {
+        return res.status(409).json({ error: "このメールアドレスは登録済みです" });
+    }
+
+    const hashed = await bcrypt.hash(password, 10);
+
+    const user = await prisma.user.create({
+        data: { name: name, email: email, password: hashed },
+        select: { id: true, name: true, email: true },
+    });
+
+    setTokenCookie(res, user.id);
+
+    return res.status(201).json({ user: user });
 });
 
 // タスク一覧
@@ -219,7 +312,7 @@ app.delete("/api/tasks/:id", async (req, res) => {
 
     const found = await prisma.task.findFirst({
         // where: { id: id, userId: req.userId},
-        where: { id: id, userId: 2 }, // テスト用
+        where: { id: id, userId: 4 }, // テスト用
     });
 
     if (!found) {

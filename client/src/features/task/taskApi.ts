@@ -67,6 +67,7 @@ export async function getTaskDetail(id: number): Promise<Task> {
     return data.task;
 }
 
+// 更新
 export async function updateTask(id: number, title: string, detail: string, str_due_date: string) {
     const res = await fetch(`http://localhost:3000/api/tasks/${id}`, {
         method: "PUT",
@@ -81,4 +82,16 @@ export async function updateTask(id: number, title: string, detail: string, str_
     }
 
     return data;
+}
+
+// 削除
+export async function deleteTask(id: number) {
+    const res = await fetch(`http://localhost:3000/api/tasks/${id}`, {
+        method: "DELETE"
+    });
+
+    if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error);
+    }
 }
