@@ -1,5 +1,5 @@
 import "dotenv/config";
-import express, { NextFunction } from "express";
+import express, { NextFunction, Request, Response } from "express";
 import { PrismaClient, type Prisma } from "@prisma/client";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -111,6 +111,8 @@ app.post("/api/auth/register", async (req, res) => {
 
     return res.status(201).json({ user: user });
 });
+
+// ログイン中ユーザーのみ返却（画面再読み込み時に使用）
 
 // タスク一覧
 app.get("/api/tasks", async (req, res) => {
