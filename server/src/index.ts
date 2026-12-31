@@ -113,6 +113,18 @@ app.post("/api/auth/register", async (req, res) => {
 });
 
 // ログイン中ユーザーのみ返却（画面再読み込み時に使用）
+app.get("/api/auth/me", requireAuth, async (req: AuthedRequest, res) => {
+    const user = await prisma.user.findUnique({
+        where: { id: req.userId },
+        select: { id: true, name: true, email: true },
+    });
+
+    if (!user) {
+        return res.status(404).json({ error: "ユーザーが見つかりません" });
+    }
+
+    return res.json({ user: user });
+});
 
 // タスク一覧
 app.get("/api/tasks", async (req, res) => {
